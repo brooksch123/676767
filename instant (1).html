@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+* {
+
+    box-sizing: border-box;
+
+}
+
+html, body {
+
+    margin: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    background: transparent;
+
+    font-family: Arial, sans-serif;
+
+}
+
+#stage {
+
+    position: relative;
+
+    width: 100%;
+
+    height: 550px;
+
+    min-height: 350px;
+
+    overflow: hidden;
+
+    background: transparent;
+
+}
+
+button {
+
+    background: #000;
+
+    color: white;
+
+    border: 3px solid #50108a;
+
+    border-radius: 12px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.15s;
+
+}
+
+button:hover {
+
+    border-color: #8125c9;
+
+    background: #171717;
+
+}
+
+#play {
+
+    position: absolute;
+
+    top: 50%;
+
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    padding: 36px 65px;
+
+    font-size: 32px;
+
+    white-space: nowrap;
+
+    z-index: 5;
+
+}
+
+#fullscreen, #newtab {
+
+    position: absolute;
+
+    bottom: 12px;
+
+    padding: 18px 28px;
+
+    font-size: 20px;
+
+    z-index: 10;
+
+}
+
+#fullscreen {
+
+    right: 12px;
+
+}
+
+#newtab {
+
+    left: 12px;
+
+}
+
+#player {
+
+    display: none;
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    border: none;
+
+    z-index: 2;
+
+    background: black;
+
+}
+
+#stage:fullscreen {
+
+    width: 100%;
+
+    height: 100%;
+
+    background: black;
+
+}
+
+#stage:fullscreen #player {
+
+    height: 100%;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="stage">
+
+    <iframe id="player"
+
+        allow="fullscreen *; autoplay; gamepad"
+
+        allowfullscreen>
+
+    </iframe>
+
+    <button id="play" onclick="playGame()">
+
+        CLICK TO PLAY
+
+    </button>
+
+    <button id="newtab" onclick="openNewTab()">
+
+        NEW TAB
+
+    </button>
+
+    <button id="fullscreen" onclick="goFullscreen()">
+
+        FULLSCREEN
+
+    </button>
+
+</div>
+
+<!-- HTML GAME CODE -->
+
+<textarea id="game-code" hidden>
+
+PASTE YOUR HTML GAME CODE HERE
+
+</textarea>
+
+<script>
+
+// OPTION 1: WEBSITE URL
+
+const gameUrl = "https://schoolwork5.s3.amazonaws.com/index.html";
+
+// OPTION 2: HTML CODE
+
+// Paste HTML into the textarea above.
+
+function getGame() {
+
+    const code = document.getElementById("game-code").value.trim();
+
+    if (gameUrl !== "https://example.com") {
+
+        return {
+
+            type: "url",
+
+            content: gameUrl
+
+        };
+
+    }
+
+    if (code && code !== "PASTE YOUR HTML GAME CODE HERE") {
+
+        return {
+
+            type: "code",
+
+            content: code
+
+        };
+
+    }
+
+    return null;
+
+}
+
+// LOAD GAME
+
+function loadGame(frame) {
+
+    const game = getGame();
+
+    if (!game) {
+
+        alert("Please enter a URL or HTML code!");
+
+        return false;
+
+    }
+
+    if (game.type === "url") {
+
+        frame.src = game.content;
+
+    } else {
+
+        frame.srcdoc = game.content;
+
+    }
+
+    return true;
+
+}
+
+// PLAY
+
+function playGame() {
+
+    const player = document.getElementById("player");
+
+    if (loadGame(player)) {
+
+        player.style.display = "block";
+
+        document.getElementById("play").style.display = "none";
+
+    }
+
+}
+
+// FULLSCREEN
+
+function goFullscreen() {
+
+    const player = document.getElementById("player");
+
+    if (document.fullscreenElement) {
+
+        document.exitFullscreen();
+
+        return;
+
+    }
+
+    if (player.style.display === "none") {
+
+        playGame();
+
+    }
+
+    if (player.style.display !== "none") {
+
+        if (player.requestFullscreen) {
+
+            player.requestFullscreen().catch(error => {
+
+                alert("Fullscreen was blocked: " + error.message);
+
+            });
+
+        } else {
+
+            alert("Fullscreen is not supported by this browser.");
+
+        }
+
+    }
+
+}
+
+// NEW TAB
+
+function openNewTab() {
+
+    const win = window.open("about:blank", "_blank");
+
+    if (!win) {
+
+        alert("New tab was blocked by your browser.");
+
+        return;
+
+    }
+
+    const game = getGame();
+
+    if (!game) {
+
+        win.close();
+
+        alert("Please enter a URL or HTML code!");
+
+        return;
+
+    }
+
+    if (game.type === "url") {
+
+        const frame = win.document.createElement("iframe");
+
+        frame.src = game.content;
+
+        frame.allow = "fullscreen *; autoplay; gamepad";
+
+        frame.allowFullscreen = true;
+
+        frame.style.cssText = `
+
+            position: fixed;
+
+            inset: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            border: 0;
+
+        `;
+
+        win.document.body.style.margin = "0";
+
+        win.document.body.appendChild(frame);
+
+    } else {
+
+        win.document.open();
+
+        win.document.write(game.content);
+
+        win.document.close();
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>
